@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المصاريف - Attat Chentouf</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .btn {
+            border: none;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+        
+        .btn-settings {
+            background: #9C27B0;
+            color: white;
+            padding: 15px 20px;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: right;
+        }
+        
+        .category-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .cat-btn {
+            padding: 20px 15px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.3s;
+            border: 2px solid #e0e0e0;
+            background: #f5f7fa;
+        }
+        
+        .cat-btn.active {
+            color: white;
+            border: none;
+        }
+        
+        .quick-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .quick-btn {
+            background: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .quick-btn.selected {
+            border-width: 3px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 18px;
+        }
+        
+        .expense-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f5f7fa;
+            border-radius: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .quick-expense-item {
+            background: #f5f7fa;
+            border: 2px solid #e0e0e0;
+            padding: 10px 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .settings-form {
+            background: #f5f7fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="card">
+            <div class="header">
+                <div>
+                    <h1 style="font-size: 36px; color: #764ba2; margin-bottom: 10px;">
+                        💰 المصاريف
+                    </h1>
+                    <p style="color: #666; margin-bottom: 10px; font-size: 18px;">
+                        أثاث الشنتوف - Attat Chentouf
+                    </p>
+                    <div style="display: inline-block; background: #f5f7fa; padding: 8px 15px; border-radius: 8px; font-size: 16px; color: #764ba2; font-weight: bold;">
+                        📅 <span id="currentMonth"></span>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button class="btn btn-settings" onclick="toggleSettings()">⚙️</button>
+                    <button class="btn btn-success" onclick="exportCSV()" id="exportBtn">
+                        📥 نزل
+                    </button>
+                    <button class="btn btn-primary" onclick="toggleForm()">
+                        ➕ زيد مصروف
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="card hidden" id="settingsPanel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h2 style="color: #333; font-size: 24px;">⚙️ الإعدادات - الأزرار السريعة</h2>
+                <button class="btn btn-danger" onclick="toggleSettings()">✖️</button>
+            </div>
+
+            <div class="settings-form">
+                <h3 style="margin-bottom: 15px;">➕ زيد زر جديد</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 15px;">
+                    <select id="newQuickCategory" class="form-control">
+                        <option value="journalier">☀️ يومي</option>
+                        <option value="hebdomadaire">📅 أسبوعي</option>
+                        <option value="mensuel">📆 شهري</option>
+                    </select>
+                    <input type="text" id="newQuickIcon" class="form-control" placeholder="الأيقونة (emoji)" value="📦" style="text-align: center; font-size: 20px;">
+                    <input type="text" id="newQuickName" class="form-control" placeholder="السمية">
+                </div>
+                <button class="btn btn-success" onclick="addQuickExpense()" style="width: 100%;">
+                    ✅ زيد الزر
+                </button>
+            </div>
+
+            <div id="quickExpensesList"></div>
+        </div>
+
+        <!-- Form -->
+        <div class="card hidden" id="expenseForm">
+            <h2 style="color: #333; margin-bottom: 20px; font-size: 24px;">
+                ➕ زيد مصروف جديد
+            </h2>
+
+            <div style="margin-bottom: 25px;">
+                <p style="font-size: 16px; color: #666; margin-bottom: 15px;">
+                    اختار نوع المصروف:
+                </p>
+                <div class="category-buttons" id="categoryButtons"></div>
+
+                <p style="font-size: 14px; color: #666; margin-bottom: 10px;">
+                    أو اختار من القائمة:
+                </p>
+                <div class="quick-buttons" id="quickButtons"></div>
+            </div>
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>السمية (الاسم)</label>
+                    <input type="text" id="expenseName" class="form-control" placeholder="كتب السمية...">
+                </div>
+                <div class="form-group">
+                    <label>السومة (درهم)</label>
+                    <input type="number" id="expenseAmount" class="form-control" placeholder="0" style="text-align: center; font-weight: bold;">
+                </div>
+                <div class="form-group">
+                    <label>التاريخ</label>
+                    <input type="date" id="expenseDate" class="form-control">
+                </div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="saveExpense()" style="flex: 1;">
+                    ✅ زيد
+                </button>
+                <button class="btn btn-danger" onclick="toggleForm()" style="flex: 1;">
+                    ❌ سد
+                </button>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" id="statsGrid"></div>
+
+        <!-- Expenses List -->
+        <div id="expensesList"></div>
+
+        <!-- Empty State -->
+        <div class="card hidden" id="emptyState" style="text-align: center; padding: 60px;">
+            <div style="font-size: 64px; margin-bottom: 20px;">📊</div>
+            <h2 style="color: #666; margin-bottom: 10px; font-size: 24px;">
+                ماكاينش مصاريف
+            </h2>
+            <p style="color: #999; font-size: 18px;">
+                كليكي على "زيد مصروف" باش تبدا
+            </p>
+        </div>
+    </div>
+
+    <script>
+        let expenses = [];
+        let currentCategory = 'journalier';
+        let quickExpenses = {
+            journalier: [
+                { name: 'لڭازوال', icon: '⛽' },
+                { name: 'الماكلة للخدامة', icon: '🍽️' },
+                { name: 'الطرونسبور', icon: '🚗' }
+            ],
+            hebdomadaire: [
+                { name: 'الخدامة', icon: '👷' }
+            ],
+            mensuel: [
+                { name: 'الكرا', icon: '🏢' },
+                { name: 'الضو', icon: '💡' },
+                { name: 'الما', icon: '💧' },
+                { name: 'الطوموبيل', icon: '🚙' }
+            ]
+        };
+
+        const categoryInfo = {
+            journalier: { icon: '☀️', labelAr: 'يومي', color: '#FF6B6B' },
+            hebdomadaire: { icon: '📅', labelAr: 'أسبوعي', color: '#4ECDC4' },
+            mensuel: { icon: '📆', labelAr: 'شهري', color: '#45B7D1' }
+        };
+
+        function init() {
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+            updateCurrentMonth();
+            loadData();
+            renderCategoryButtons();
+            renderQuickButtons();
+            renderStats();
+            renderExpenses();
+        }
+
+        function updateCurrentMonth() {
+            const date = new Date();
+            const monthName = date.toLocaleDateString('ar-MA', { month: 'long', year: 'numeric' });
+            document.getElementById('currentMonth').textContent = monthName;
+        }
+
+        function loadData() {
+            try {
+                const savedExpenses = localStorage.getItem('expenses_attat');
+                if (savedExpenses) {
+                    expenses = JSON.parse(savedExpenses);
+                }
+
+                const savedQuick = localStorage.getItem('quick_expenses_attat');
+                if (savedQuick) {
+                    quickExpenses = JSON.parse(savedQuick);
+                }
+            } catch (e) {
+                console.log('Erreur de chargement:', e);
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('expenses_attat', JSON.stringify(expenses));
+            } catch (e) {
+                alert('خطأ في الحفظ');
+            }
+        }
+
+        function saveQuickExpenses() {
+            try {
+                localStorage.setItem('quick_expenses_attat', JSON.stringify(quickExpenses));
+            } catch (e) {
+                alert('خطأ في الحفظ');
+            }
+        }
+
+        function toggleForm() {
+            document.getElementById('expenseForm').classList.toggle('hidden');
+        }
+
+        function toggleSettings() {
+            document.getElementById('settingsPanel').classList.toggle('hidden');
+            if (!document.getElementById('settingsPanel').classList.contains('hidden')) {
+                renderQuickExpensesList();
+            }
+        }
+
+        function renderCategoryButtons() {
+            const container = document.getElementById('categoryButtons');
+            container.innerHTML = '';
+            
+            Object.keys(categoryInfo).forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = 'cat-btn' + (currentCategory === cat ? ' active' : '');
+                if (currentCategory === cat) {
+                    btn.style.cssText = `background: ${categoryInfo[cat].color}; color: white;`;
+                }
+                btn.innerHTML = `
+                    <div style="font-size: 24px; margin-bottom: 8px;">${categoryInfo[cat].icon}</div>
+                    <div style="font-size: 14px;">${categoryInfo[cat].labelAr}</div>
+                `;
+                btn.addEventListener('click', () => selectCategory(cat));
+                container.appendChild(btn);
+            });
+        }
+
+        function selectCategory(cat) {
+            currentCategory = cat;
+            renderCategoryButtons();
+            renderQuickButtons();
+        }
+
+        function renderQuickButtons() {
+            const container = document.getElementById('quickButtons');
+            container.innerHTML = '';
+            const currentName = document.getElementById('expenseName').value;
+            
+            quickExpenses[currentCategory].forEach(qe => {
+                const btn = document.createElement('button');
+                btn.className = 'quick-btn' + (currentName === qe.name ? ' selected' : '');
+                if (currentName === qe.name) {
+                    btn.style.borderColor = categoryInfo[currentCategory].color;
+                }
+                btn.innerHTML = `
+                    <span style="font-size: 20px;">${qe.icon}</span>
+                    ${qe.name}
+                `;
+                btn.addEventListener('click', () => selectQuickExpense(qe.name));
+                container.appendChild(btn);
+            });
+        }
+
+        function selectQuickExpense(name) {
+            document.getElementById('expenseName').value = name;
+            renderQuickButtons();
+        }
+
+        function saveExpense() {
+            const name = document.getElementById('expenseName').value;
+            const amount = document.getElementById('expenseAmount').value;
+            const date = document.getElementById('expenseDate').value;
+
+            if (!name || !amount) {
+                alert('عبي السمية والسومة');
+                return;
+            }
+
+            const expense = {
+                id: Date.now(),
+                name,
+                amount: parseFloat(amount),
+                category: currentCategory,
+                date
+            };
+
+            expenses.unshift(expense);
+            saveData();
+            
+            document.getElementById('expenseName').value = '';
+            document.getElementById('expenseAmount').value = '';
+            document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+            toggleForm();
+            renderStats();
+            renderExpenses();
+        }
+
+        function deleteExpense(id) {
+            if (!confirm('واش بغيتي تحيد هاد المصروف؟')) return;
+            
+            expenses = expenses.filter(e => e.id !== id);
+            saveData();
+            renderStats();
+            renderExpenses();
+        }
+
+        function renderStats() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            const currentMonthExpenses = expenses.filter(e => {
+                const expenseDate = new Date(e.date);
+                return expenseDate.getMonth() === currentMonth && expenseDate.getFullYear() === currentYear;
+            });
+
+            const daily = currentMonthExpenses.filter(e => e.category === 'journalier').reduce((sum, e) => sum + e.amount, 0);
+            const weekly = currentMonthExpenses.filter(e => e.category === 'hebdomadaire').reduce((sum, e) => sum + e.amount, 0);
+            const monthly = currentMonthExpenses.filter(e => e.category === 'mensuel').reduce((sum, e) => sum + e.amount, 0);
+            const total = daily + weekly + monthly;
+
+            const monthName = now.toLocaleDateString('ar-MA', { month: 'long', year: 'numeric' });
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card" style="background: linear-gradient(135deg, #FF6B6B 0%, #FF8E53 100%);">
+                    <div style="font-size: 20px; margin-bottom: 10px;">☀️ يومي</div>
+                    <div style="font-size: 32px; font-weight: bold;">${daily.toFixed(2)} DH</div>
+                    <div style="font-size: 14px; margin-top: 10px; opacity: 0.9;">المجموع ديال هاد الشهر</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #4ECDC4 0%, #44A08D 100%);">
+                    <div style="font-size: 20px; margin-bottom: 10px;">📅 أسبوعي</div>
+                    <div style="font-size: 32px; font-weight: bold;">${weekly.toFixed(2)} DH</div>
+                    <div style="font-size: 14px; margin-top: 10px; opacity: 0.9;">المجموع ديال هاد الشهر</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #45B7D1 0%, #2980B9 100%);">
+                    <div style="font-size: 20px; margin-bottom: 10px;">📆 شهري</div>
+                    <div style="font-size: 32px; font-weight: bold;">${monthly.toFixed(2)} DH</div>
+                    <div style="font-size: 14px; margin-top: 10px; opacity: 0.9;">المجموع ديال هاد الشهر</div>
+                </div>
+                <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                    <div style="font-size: 20px; margin-bottom: 10px;">💰 المجموع الكلي</div>
+                    <div style="font-size: 32px; font-weight: bold;">${total.toFixed(2)} DH</div>
+                    <div style="font-size: 14px; margin-top: 10px; opacity: 0.9;">${monthName}</div>
+                </div>
+            `;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('ar-MA', { 
+                day: 'numeric', 
+                month: 'long', 
+                year: 'numeric',
+                weekday: 'long'
+            });
+        }
+
+        function renderExpenses() {
+            const now = new Date();
+            const currentMonth = now.getMonth();
+            const currentYear = now.getFullYear();
+
+            const container = document.getElementById('expensesList');
+            container.innerHTML = '';
+
+            let hasExpenses = false;
+
+            ['journalier', 'hebdomadaire', 'mensuel'].forEach(category => {
+                const categoryExpenses = expenses.filter(e => {
+                    const expenseDate = new Date(e.date);
+                    return e.category === category && 
+                           expenseDate.getMonth() === currentMonth && 
+                           expenseDate.getFullYear() === currentYear;
+                });
+
+                if (categoryExpenses.length > 0) {
+                    hasExpenses = true;
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    const title = document.createElement('h2');
+                    title.style.cssText = `color: ${categoryInfo[category].color}; margin-bottom: 20px; display: flex; align-items: center; gap: 10px; font-size: 24px;`;
+                    title.innerHTML = `
+                        <span style="margin-left: auto;">${categoryExpenses.length} مصروف</span>
+                        ${categoryInfo[category].labelAr} ${categoryInfo[category].icon}
+                    `;
+                    card.appendChild(title);
+                    
+                    const listContainer = document.createElement('div');
+                    
+                    categoryExpenses.forEach(expense => {
+                        const expenseDiv = document.createElement('div');
+                        expenseDiv.className = 'expense-item';
+                        expenseDiv.style.cssText = `border-right: 5px solid ${categoryInfo[category].color};`;
+                        
+                        const deleteBtn = document.createElement('button');
+                        deleteBtn.className = 'btn btn-danger';
+                        deleteBtn.style.cssText = 'padding: 12px; font-size: 18px;';
+                        deleteBtn.innerHTML = '🗑️';
+                        deleteBtn.addEventListener('click', () => deleteExpense(expense.id));
+                        
+                        const amountDiv = document.createElement('div');
+                        amountDiv.style.cssText = 'display: flex; align-items: center; gap: 15px;';
+                        amountDiv.innerHTML = `
+                            <div style="font-size: 28px; font-weight: bold; color: ${categoryInfo[category].color};">
+                                ${expense.amount.toFixed(2)} DH
+                            </div>
+                        `;
+                        
+                        const infoDiv = document.createElement('div');
+                        infoDiv.style.cssText = 'flex: 1; text-align: right; margin-right: 15px;';
+                        infoDiv.innerHTML = `
+                            <div style="font-size: 20px; font-weight: bold; color: #333; margin-bottom: 5px;">
+                                ${expense.name}
+                            </div>
+                            <div style="font-size: 14px; color: #666;">
+                                ${formatDate(expense.date)}
+                            </div>
+                        `;
+                        
+                        expenseDiv.appendChild(deleteBtn);
+                        expenseDiv.appendChild(amountDiv);
+                        expenseDiv.appendChild(infoDiv);
+                        listContainer.appendChild(expenseDiv);
+                    });
+                    
+                    card.appendChild(listContainer);
+                    container.appendChild(card);
+                }
+            });
+
+            document.getElementById('emptyState').classList.toggle('hidden', hasExpenses);
+            document.getElementById('exportBtn').disabled = !hasExpenses;
+        }
+
+        function addQuickExpense() {
+            const category = document.getElementById('newQuickCategory').value;
+            const icon = document.getElementById('newQuickIcon').value;
+            const name = document.getElementById('newQuickName').value;
+
+            if (!name) return;
+
+            quickExpenses[category].push({ name, icon });
+            saveQuickExpenses();
+            document.getElementById('newQuickName').value = '';
+            document.getElementById('newQuickIcon').value = '📦';
+            renderQuickExpensesList();
+            if (category === currentCategory) {
+                renderQuickButtons();
+            }
+        }
+
+        function deleteQuickExpense(category, index) {
+            if (!confirm('واش بغيتي تحيد هاد الزر؟')) return;
+            
+            quickExpenses[category].splice(index, 1);
+            saveQuickExpenses();
+            renderQuickExpensesList();
+            if (category === currentCategory) {
+                renderQuickButtons();
+            }
+        }
+
+        function renderQuickExpensesList() {
+            const container = document.getElementById('quickExpensesList');
+            container.innerHTML = '';
+            
+            Object.keys(categoryInfo).forEach(cat => {
+                const section = document.createElement('div');
+                section.style.marginBottom = '20px';
+                
+                const title = document.createElement('h3');
+                title.style.cssText = `color: ${categoryInfo[cat].color}; margin-bottom: 10px;`;
+                title.innerHTML = `${categoryInfo[cat].icon} ${categoryInfo[cat].labelAr}`;
+                section.appendChild(title);
+                
+                const buttonsContainer = document.createElement('div');
+                buttonsContainer.style.cssText = 'display: flex; gap: 10px; flex-wrap: wrap;';
+                
+                quickExpenses[cat].forEach((qe, idx) => {
+                    const item = document.createElement('div');
+                    item.className = 'quick-expense-item';
+                    
+                    const delBtn = document.createElement('button');
+                    delBtn.className = 'btn btn-danger';
+                    delBtn.style.padding = '5px';
+                    delBtn.innerHTML = '<span style="font-size: 12px;">🗑️</span>';
+                    delBtn.addEventListener('click', () => deleteQuickExpense(cat, idx));
+                    
+                    const iconSpan = document.createElement('span');
+                    iconSpan.style.fontSize = '20px';
+                    iconSpan.textContent = qe.icon;
+                    
+                    const nameSpan = document.createElement('span');
+                    nameSpan.style.fontSize = '16px';
+                    nameSpan.textContent = qe.name;
+                    
+                    item.appendChild(delBtn);
+                    item.appendChild(iconSpan);
+                    item.appendChild(nameSpan);
+                    buttonsContainer.appendChild(item);
+                });
+                
+                section.appendChild(buttonsContainer);
+                container.appendChild(section);
+            });
+        }
+
+        function exportCSV() {
+            let csv = '\uFEFFالتاريخ,السمية,النوع,السومة\n';
+            expenses.forEach(e => {
+                csv += `${e.date},${e.name},${categoryInfo[e.category].labelAr},${e.amount}\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `massarif_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+
+        init();
+    </script>
+</body>
+</html>
